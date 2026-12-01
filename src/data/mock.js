@@ -41,6 +41,40 @@ export const courses = rows.map((r, i) => ({
   faculty: i === 16 ? "工学部" : "経済学部",
   color: i % 5,
   popular: i === 6 ? "人気 2.4倍" : i === 7 ? "人気 1.8倍" : "",
+  format: [
+    "対面",
+    "対面・オンデマンド併用",
+    "対面",
+    "オンデマンド",
+    "対面・オンライン併用",
+  ][i % 5],
+  grading: [
+    [
+      { item: "期末試験", percentage: 60 },
+      { item: "レポート", percentage: 30 },
+      { item: "授業参加", percentage: 10 },
+    ],
+    [
+      { item: "期末試験", percentage: 50 },
+      { item: "小テスト", percentage: 30 },
+      { item: "授業参加", percentage: 20 },
+    ],
+    [
+      { item: "レポート", percentage: 40 },
+      { item: "発表", percentage: 30 },
+      { item: "授業参加", percentage: 30 },
+    ],
+    [
+      { item: "期末試験", percentage: 70 },
+      { item: "レポート", percentage: 20 },
+      { item: "授業参加", percentage: 10 },
+    ],
+    [
+      { item: "課題", percentage: 50 },
+      { item: "発表", percentage: 30 },
+      { item: "授業参加", percentage: 20 },
+    ],
+  ][i % 5],
   summary: `${r[0]}の基本的な考え方を学び、演習とディスカッションを通して実社会の課題を考察します。`,
 }));
 export const students = [
@@ -57,6 +91,16 @@ export const students = [
   submitted: r[4],
 }));
 export const notices = [
+  {
+    id: "demo-cancellation-economics-history",
+    title: "経済史 休講のお知らせ",
+    body: "デモ表示用のお知らせです。本日の経済史は休講です。",
+    date: demoDate,
+    sender: "鈴木 先生",
+    target: "経済史",
+    read: false,
+    type: "cancellation",
+  },
   {
     id: "n1",
     title: "2026年度 後期履修登録について",
