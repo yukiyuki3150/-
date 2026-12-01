@@ -8,7 +8,7 @@ import {App} from './App';
 import {menus} from './lib/navigation';
 import {parseCSV} from './lib/csv';
 import {createTimetableICS} from './lib/ics';
-import {courses as seed} from './data/mock';
+import {courses as seed, notices as seedNotices} from './data/mock';
 `;
 const checks = `
 import {renderToString} from 'react-dom/server';
@@ -37,6 +37,8 @@ const registration=renderToString(<MemoryRouter initialEntries={['/student/regis
 assert.ok(registration.includes('同一時限の重複'));
 assert.ok(registration.includes('オーバーします'));
 assert.ok(registration.includes('100'));
+assert.ok(seed.every(course=>course.format&&course.grading.reduce((sum,item)=>sum+item.percentage,0)===100));
+assert.ok(seed.every(course=>course.grading.length>0&&course.grading.every(item=>item.item&&item.percentage>0)));
 storage={'ch-role':'"student"','ch-notices':JSON.stringify([{id:'test',title:'教員からの連絡',body:'配信テスト',target:'ミクロ経済学A',read:false},{id:'other',title:'対象外の学年',body:'test',target:'4年',read:false}]),'ch-applications':JSON.stringify([{id:'a',student:'小宮路 健心',studentId:'26E001',type:'証明書発行',body:'1枚',status:'完了',date:'2026-10-08'}])};
 const noticesHtml=renderToString(<MemoryRouter initialEntries={['/student/notices']}><App/></MemoryRouter>);
 assert.ok(noticesHtml.includes('教員からの連絡'));assert.ok(!noticesHtml.includes('対象外の学年'));
@@ -46,6 +48,11 @@ const cancelledHome=renderToString(<MemoryRouter initialEntries={['/student/home
 assert.ok(cancelledHome.includes('schedule-row-cancelled'));
 assert.ok(cancelledHome.includes('badge red">休講'));
 assert.ok(cancelledHome.includes('休講のお知らせあり'));
+assert.ok(seedNotices.some(notice=>notice.id==='demo-cancellation-economics-history'&&notice.date==='2026-10-08'));
+storage={'ch-role':'"student"'};
+const demoCancelledHome=renderToString(<MemoryRouter initialEntries={['/student/home']}><App/></MemoryRouter>);
+assert.ok(demoCancelledHome.includes('schedule-row-cancelled'));
+assert.ok(demoCancelledHome.includes('経済史 休講のお知らせ'));
 storage={'ch-role':'"student"','ch-notices':JSON.stringify([{id:'other-day',title:'別日の休講',body:'休講連絡',target:todayCourse.name,date:'2026-10-07',type:'cancellation',read:false}])};
 const scheduledHome=renderToString(<MemoryRouter initialEntries={['/student/home']}><App/></MemoryRouter>);
 assert.ok(!scheduledHome.includes('schedule-row-cancelled'));
