@@ -1652,6 +1652,25 @@ td input[type="number"] {
 .course-detail p:last-child {
   margin: 0;
 }
+.course-grading {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.course-grading li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid #e7edf5;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.course-grading strong {
+  color: #183b70;
+  white-space: nowrap;
+}
 .toast {
   position: fixed;
   bottom: 24px;
