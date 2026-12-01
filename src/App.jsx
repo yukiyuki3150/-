@@ -63,6 +63,41 @@ export function App() {
     [profile, setProfile] = useState(false),
     [globalSearch, setGlobalSearch] = useState("");
   useEffect(() => {
+    const demoCancellation = seedNotices.find(
+      (notice) => notice.id === "demo-cancellation-economics-history",
+    );
+    if (
+      demoCancellation &&
+      !notices.some((notice) => notice.id === demoCancellation.id)
+    ) {
+      setNotices((current) =>
+        current.some((notice) => notice.id === demoCancellation.id)
+          ? current
+          : [demoCancellation, ...current],
+      );
+    }
+  }, [notices, setNotices]);
+  useEffect(() => {
+    setCatalog((current) => {
+      let changed = false;
+      const migrated = current.map((course) => {
+        const sample = seed.find((item) => item.id === course.id);
+        const format = course.format ?? sample?.format ?? "対面";
+        const grading =
+          course.grading ??
+          sample?.grading ?? [
+            { item: "期末試験", percentage: 60 },
+            { item: "レポート", percentage: 30 },
+            { item: "授業参加", percentage: 10 },
+          ];
+        if (course.format === format && course.grading === grading) return course;
+        changed = true;
+        return { ...course, format, grading };
+      });
+      return changed ? migrated : current;
+    });
+  }, [catalog, setCatalog]);
+  useEffect(() => {
     setModal(null);
   }, [loc.key, loc.pathname, loc.search, loc.hash]);
   useEffect(() => {
@@ -150,9 +185,22 @@ export function App() {
             <p>
               {c.teacher} 先生 / 教室 {c.room} / {c.credits}単位
             </p>
+            <p>授業形態：{c.format}</p>
           </div>
           <h3>シラバス概要</h3>
           <p>{c.summary}</p>
+          <h3>成績評価</h3>
+          <ul className="course-grading">
+            {c.grading.map((item) => (
+              <li key={item.item}>
+                <span>{item.item}</span>
+                <strong>{item.percentage}%</strong>
+              </li>
+            ))}
+          </ul>
+          <p className="muted">
+            ※ 成績評価・授業形態はデモ用のサンプル情報です。
+          </p>
           <p className="muted">
             {c.category} · {c.type} · 2026年度 後期
           </p>
